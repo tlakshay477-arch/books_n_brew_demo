@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Books N Brew | Coffee, Books & Work Lounge — Sector 16-D, Chandigarh</title>
+  <script>const _w=console.warn;console.warn=(...a)=>{if(String(a[0]).includes("cdn.tailwindcss.com"))return;_w.apply(console,a)};</script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=DM+Sans:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+
+  <!-- THEME COLORS & FONTS: change these to re-theme the whole site.
+       (The same hex values are used in the <style> block below as: #1A1D3A ink, #F5F0E6 paper, #E8553D coral, #F4B63F mustard, #CDE8DA mint) -->
+  <script>
+    tailwind.config = {
+      theme: { extend: {
+        colors: { paper:'#F5F0E6', linen:'#EDE5D3', ink:'#1A1D3A', coral:'#E8553D', mustard:'#F4B63F', mint:'#CDE8DA' },
+        fontFamily: { sans:['"DM Sans"','system-ui','sans-serif'], display:['"Bricolage Grotesque"','system-ui','sans-serif'], mono:['"Space Mono"','ui-monospace','monospace'] }
+      } }
+    };
+  </script>
+
+  <style>
+    /* ===== EFFECTS & THEME PIECES (all custom CSS lives here) ===== */
+    .no-scrollbar::-webkit-scrollbar{display:none}.no-scrollbar{-ms-overflow-style:none;scrollbar-width:none}
+    body{background-image:radial-gradient(rgba(26,29,58,.09) 1.2px,transparent 1.2px);background-size:22px 22px}
+
+    /* Chunky buttons: lift on hover, press on click */
+    .btn{border:2px solid #1A1D3A;border-radius:12px;box-shadow:4px 4px 0 #1A1D3A;transition:transform .15s ease,box-shadow .15s ease,background .2s;display:inline-block;text-align:center}
+    .btn:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 #1A1D3A}
+    .btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #1A1D3A}
+    .brut{border:2px solid #1A1D3A;border-radius:16px;box-shadow:5px 5px 0 #1A1D3A}
+
+    /* Marker-pen highlight for headline words */
+    .hl{background:linear-gradient(transparent 55%,#F4B63F 55%,#F4B63F 92%,transparent 92%);padding:0 .08em}
+
+    /* Loader, progress bar */
+    #loader{transition:opacity .6s ease,visibility .6s}#loader.hide{opacity:0;visibility:hidden}
+    #loader .tile{animation:bob 1s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-10px) rotate(-4deg)}}
+    #bar{transform-origin:left;transform:scaleX(0)}
+
+    /* Scroll reveal: add class "reveal" to anything */
+    .reveal{opacity:0;translate:0 26px;transition:opacity .8s ease,translate .8s ease}
+    .reveal.in{opacity:1;translate:none}
+    @keyframes fadeInUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+    .animate-fade-in{animation:fadeInUp .5s ease-out backwards}
+
+    /* MENU CARD (library index card): hover = zoom + lift + coral shadow, ingredients on a sticky note */
+    .menu-card{position:relative;border:2px solid #1A1D3A;border-radius:16px;box-shadow:4px 4px 0 #1A1D3A;transition:transform .3s ease,box-shadow .3s ease}
+    .menu-card:hover,.menu-card.open{transform:translate(-3px,-3px) scale(1.025);box-shadow:9px 9px 0 #E8553D;z-index:20}
+    .menu-card .price{transition:transform .3s ease}
+    .menu-card:hover .price,.menu-card.open .price{transform:rotate(-6deg) scale(1.12)}
+    .menu-card.pick{animation:pick .7s ease 3}
+    @keyframes pick{50%{box-shadow:9px 9px 0 #F4B63F}}
+    .ing{position:absolute;left:14px;right:14px;top:100%;margin-top:6px;padding:12px 14px;background:#F4B63F;border:2px solid #1A1D3A;border-radius:12px;box-shadow:4px 4px 0 #1A1D3A;opacity:0;visibility:hidden;transform:translateY(-8px) rotate(-1.5deg);transition:opacity .3s ease,transform .3s ease,visibility .3s}
+    .menu-card:hover .ing,.menu-card.open .ing{opacity:1;visibility:visible;transform:rotate(-1.5deg)}
+    .chip{display:inline-block;padding:2px 9px;margin:0 6px 6px 0;border:1.5px solid #1A1D3A;border-radius:999px;background:#F5F0E6;font:700 11px "Space Mono",monospace;opacity:0;transform:translateY(6px);transition:opacity .3s ease,transform .3s ease}
+    .menu-card:hover .chip,.menu-card.open .chip{opacity:1;transform:none}
+
+    /* Feature cards */
+    .feat{border:2px solid #1A1D3A;border-radius:16px;box-shadow:4px 4px 0 #1A1D3A;transition:transform .25s ease,box-shadow .25s ease}
+    .feat:hover{transform:translate(-3px,-3px) rotate(-1deg);box-shadow:8px 8px 0 #1A1D3A}
+
+    /* Nav underline + active */
+    .nav-link{position:relative}
+    .nav-link::after{content:"";position:absolute;left:0;bottom:-5px;height:3px;width:100%;background:#E8553D;transform:scaleX(0);transform-origin:left;transition:transform .3s ease}
+    .nav-link:hover::after,.nav-link.active::after{transform:scaleX(1)}
+
+    #tilt{transition:transform .2s ease-out}
+    .marquee{display:flex;width:max-content;animation:scroll 30s linear infinite}.marquee:hover{animation-play-state:paused}
+    @keyframes scroll{to{transform:translateX(-50%)}}
+
+    /* Gallery + lightbox */
+    .g-item{transition:transform .3s ease,box-shadow .3s ease}
+    .g-item:hover{transform:translate(-3px,-3px) rotate(-1deg);box-shadow:9px 9px 0 #1A1D3A}
+    .cap{opacity:0;transform:translateY(8px);transition:all .35s ease}.g-item:hover .cap{opacity:1;transform:none}
+    #lightbox{opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}#lightbox.show{opacity:1;visibility:visible}
+
+    /* Checkout-slip form fields */
+    .field{width:100%;padding:8px 2px;border:0;border-bottom:2px solid #1A1D3A;background:transparent;font:500 15px "DM Sans",sans-serif;outline:none;transition:border-color .2s,background .2s;border-radius:0}
+    .field:focus{border-color:#E8553D;background:rgba(244,182,63,.18)}
+    .lbl{display:block;font:700 10px "Space Mono",monospace;letter-spacing:.18em;text-transform:uppercase;color:rgba(26,29,58,.6);margin-bottom:2px}
+
+    @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;translate:none}}
+  </style>
+</head>
+<body class="bg-paper text-ink font-sans antialiased selection:bg-coral selection:text-white">
+
+  <!-- Loader -->
+  <div id="loader" class="fixed inset-0 z-[100] bg-ink text-paper flex flex-col items-center justify-center gap-4">
+    <div class="tile w-16 h-16 rounded-xl bg-mustard text-ink border-2 border-paper flex items-center justify-center font-display text-3xl font-extrabold">B</div>
+    <p class="font-mono text-xs tracking-[0.3em] uppercase">Brewing your page…</p>
+  </div>
+  <div id="bar" class="fixed top-0 left-0 right-0 h-[4px] bg-coral z-[60]"></div>
+
+  <!-- ============ NAVBAR ============ -->
+  <header class="sticky top-0 z-40 bg-paper/95 backdrop-blur-md border-b-2 border-ink">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between">
+      <a href="#" class="flex items-center gap-3 group">
+        <span class="w-10 h-10 rounded-lg bg-mustard border-2 border-ink shadow-[3px_3px_0_#1A1D3A] flex items-center justify-center font-display text-xl font-extrabold group-hover:rotate-[-8deg] transition-transform">B</span>
+        <div class="leading-tight">
+          <span class="block font-display text-lg sm:text-xl font-extrabold tracking-tight">Books N Brew</span>
+          <span class="hidden sm:block font-mono text-[10px] uppercase tracking-[0.18em] text-ink/60">Sector 16-D · Chandigarh</span>
+        </div>
+      </a>
+      <nav class="hidden md:flex items-center gap-8 text-sm font-semibold">
+        <a href="#space" class="nav-link">The Space</a>
+        <a href="#menu" class="nav-link">Menu</a>
+        <a href="#gallery" class="nav-link">Gallery</a>
+        <a href="#reserve" class="nav-link">Book a Table</a>
+        <a href="#visit" class="nav-link">Visit</a>
+      </nav>
+      <div class="flex items-center gap-2.5">
+        <a href="#reserve" class="btn bg-coral text-ink px-4 py-2 sm:px-5 sm:py-2.5 text-xs sm:text-sm font-bold">Reserve Seat</a>
+        <button id="mobileMenuBtn" aria-label="Toggle Menu" class="md:hidden p-2 rounded-lg border-2 border-ink bg-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+    <div id="mobileMenu" class="hidden md:hidden bg-paper border-t-2 border-ink px-4 py-4 space-y-3 text-sm font-semibold">
+      <a href="#space" class="mobile-link block py-1.5">The Space</a>
+      <a href="#menu" class="mobile-link block py-1.5">Menu</a>
+      <a href="#gallery" class="mobile-link block py-1.5">Gallery</a>
+      <a href="#reserve" class="mobile-link block py-1.5">Book a Table</a>
+      <a href="#visit" class="mobile-link block py-1.5">Visit & Directions</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- ============ HERO ============ -->
+    <section class="relative overflow-hidden pt-10 pb-16 sm:pt-16 sm:pb-24">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+        <div class="lg:col-span-6 space-y-6 text-center lg:text-left">
+          <div class="reveal inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border-2 border-ink font-mono text-[11px] font-bold tracking-wide">
+            <span id="statusDot" class="w-2.5 h-2.5 rounded-full bg-emerald-600 animate-pulse"></span>
+            <span id="statusText">Open Daily · 10:00 AM – 10:30 PM</span>
+          </div>
+          <h1 class="reveal font-display font-extrabold text-[2.7rem] sm:text-6xl lg:text-7xl leading-[1.02] tracking-tight" style="transition-delay:.1s">
+            Good Coffee.<br /><span class="hl">Fast Wi-Fi.</span><br />Open Books.
+          </h1>
+          <p class="reveal text-base sm:text-lg text-ink/75 max-w-xl mx-auto lg:mx-0 leading-relaxed" style="transition-delay:.2s">
+            Chandigarh’s favorite hangout and work cafe at <strong>SCO 8, 1st Floor, Udyan Path, Sector 16-D</strong>. Bring your laptop, pick a book off the shelf, and settle in with shakes, espresso, and comfort bites.
+          </p>
+          <div class="reveal flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-2" style="transition-delay:.3s">
+            <a href="#menu" class="btn w-full sm:w-auto bg-ink text-paper px-7 py-3.5 font-bold">View Menu</a>
+            <a href="#reserve" class="btn w-full sm:w-auto bg-mustard px-7 py-3.5 font-bold">Reserve Table</a>
+          </div>
+        </div>
+
+        <div class="reveal lg:col-span-6 relative" style="transition-delay:.2s">
+          <div id="tilt" class="brut overflow-hidden bg-mustard aspect-[4/3] sm:aspect-[5/4] relative">
+            <img id="heroImg" alt="Illustration of a laptop, coffee and stacked books" class="w-full h-full object-cover" />
+            <span class="absolute top-4 right-4 px-3 py-1 rounded-full bg-paper border-2 border-ink font-mono text-[11px] font-bold">Demo Preview</span>
+          </div>
+          <!-- Library-card sticker -->
+          <div class="absolute -bottom-6 -left-2 sm:-left-6 rotate-[-4deg] bg-paper border-2 border-ink rounded-lg shadow-[4px_4px_0_#1A1D3A] px-4 py-3 font-mono">
+            <p class="text-[10px] tracking-[0.2em] text-coral font-bold">LIBRARY CARD · NO. 16-D</p>
+            <p class="text-xs font-bold mt-0.5">Due back: never. Stay till 10:30 PM.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ MARQUEE ============ -->
+    <div class="bg-ink text-mustard py-3.5 overflow-hidden border-y-2 border-ink">
+      <div class="marquee font-display font-bold text-lg sm:text-xl uppercase tracking-wide" id="marquee"></div>
+    </div>
+
+    <!-- ============ THE SPACE ============ -->
+    <section id="space" class="py-16 sm:py-24">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="reveal max-w-2xl mb-8 sm:mb-10">
+          <p class="font-mono text-xs uppercase tracking-[0.22em] text-coral font-bold mb-2">Why you’ll stay</p>
+          <h2 class="font-display text-3xl sm:text-5xl font-extrabold tracking-tight">Built for <span class="hl">work</span> & hangouts.</h2>
+        </div>
+        <div id="highlights" class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6"></div>
+
+        <!-- Counters (placeholders: edit data-count) -->
+        <div class="reveal brut mt-12 bg-white grid grid-cols-3 text-center divide-x-2 divide-ink">
+          <div class="py-5"><p class="font-display text-3xl sm:text-5xl font-extrabold text-coral" data-count="12" data-suffix="+">0</p><p class="font-mono text-[10px] sm:text-xs uppercase tracking-wider mt-1">Hours open daily</p></div>
+          <div class="py-5"><p class="font-display text-3xl sm:text-5xl font-extrabold text-coral" data-count="25" data-suffix="+">0</p><p class="font-mono text-[10px] sm:text-xs uppercase tracking-wider mt-1">Brews & bites</p></div>
+          <div class="py-5"><p class="font-display text-3xl sm:text-5xl font-extrabold text-coral" data-count="500" data-suffix="+">0</p><p class="font-mono text-[10px] sm:text-xs uppercase tracking-wider mt-1">Books to browse</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ MENU ============ -->
+    <section id="menu" class="py-16 sm:py-24 bg-linen border-y-2 border-ink">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6">
+        <div class="reveal text-center max-w-2xl mx-auto mb-8 sm:mb-10">
+          <p class="font-mono text-xs uppercase tracking-[0.22em] text-coral font-bold mb-2">The Catalogue</p>
+          <h2 class="font-display text-3xl sm:text-5xl font-extrabold tracking-tight">Brew Bar & Kitchen</h2>
+          <p class="text-sm text-ink/65 mt-3">
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-mint border-2 border-ink font-mono text-[11px] font-bold">Sample Menu</span>
+            — Items & ₹ prices are previews; ready to swap with the final menu.
+          </p>
+          <button id="surprise" class="btn bg-coral mt-5 px-5 py-2.5 text-sm font-bold">🎲 Can’t decide? Surprise me</button>
+        </div>
+        <div id="menuTabs" class="flex items-center justify-start sm:justify-center gap-2 overflow-x-auto no-scrollbar pb-3 mb-10"></div>
+        <div id="menuGrid" class="grid sm:grid-cols-2 gap-5 sm:gap-6 items-start"></div>
+      </div>
+    </section>
+
+    <!-- ============ GALLERY ============ -->
+    <section id="gallery" class="py-16 sm:py-24">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="reveal flex flex-col sm:flex-row sm:items-end justify-between mb-8 sm:mb-10 gap-3">
+          <div>
+            <p class="font-mono text-xs uppercase tracking-[0.22em] text-coral font-bold mb-2">Fresh off the counter</p>
+            <h2 class="font-display text-3xl sm:text-5xl font-extrabold tracking-tight">The Good Stuff</h2>
+          </div>
+          <p class="text-xs sm:text-sm text-ink/65 max-w-xs">Tap any picture to view it full screen. Sample artwork — swap with the cafe’s own photography.</p>
+        </div>
+        <div id="galleryGrid" class="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6"></div>
+      </div>
+    </section>
+
+    <!-- ============ RESERVE (checkout slip -> WhatsApp) ============ -->
+    <section id="reserve" class="py-16 sm:py-24 bg-mustard border-y-2 border-ink">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 grid lg:grid-cols-12 gap-10 items-center">
+        <div class="reveal lg:col-span-5 space-y-4">
+          <p class="font-mono text-xs uppercase tracking-[0.22em] font-bold">Group hangout or solo session</p>
+          <h2 class="font-display text-3xl sm:text-5xl font-extrabold tracking-tight">Check out a table.</h2>
+          <p class="text-ink/80 leading-relaxed">Pick your time and headcount — WhatsApp opens with your booking message ready to send. No forms, no waiting on hold.</p>
+        </div>
+        <form id="reserveForm" class="reveal brut lg:col-span-7 relative bg-paper p-5 sm:p-8 grid sm:grid-cols-2 gap-x-6 gap-y-5" style="transition-delay:.15s">
+          <p class="sm:col-span-2 font-mono text-[11px] font-bold tracking-[0.2em] text-ink/60 border-b-2 border-dashed border-ink/30 pb-3">CHECK-OUT SLIP · BOOKS N BREW</p>
+          <span class="absolute top-4 right-4 rotate-[10deg] border-2 border-coral text-coral px-2 py-0.5 font-mono text-[10px] font-bold tracking-widest">RESERVED</span>
+          <div><label class="lbl" for="fName">Name</label><input class="field" id="fName" required /></div>
+          <div><label class="lbl" for="fGuests">Guests</label><select class="field" id="fGuests"></select></div>
+          <div><label class="lbl" for="fDate">Date</label><input class="field" id="fDate" type="date" required /></div>
+          <div><label class="lbl" for="fTime">Time</label><input class="field" id="fTime" type="time" required /></div>
+          <div class="sm:col-span-2"><label class="lbl" for="fNote">Note</label><textarea class="field" id="fNote" rows="2" placeholder="Plug point, quiet corner, group table…"></textarea></div>
+          <button type="submit" class="btn sm:col-span-2 bg-coral px-7 py-3.5 font-bold">Send Booking on WhatsApp</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ============ VISIT ============ -->
+    <section id="visit" class="py-16 sm:py-24">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 grid lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+        <div class="reveal lg:col-span-5 space-y-6">
+          <div>
+            <p class="font-mono text-xs uppercase tracking-[0.22em] text-coral font-bold mb-2">Find us</p>
+            <h2 class="font-display text-3xl sm:text-5xl font-extrabold tracking-tight">Visit Books N Brew</h2>
+          </div>
+          <div class="space-y-4 text-sm sm:text-base">
+            <div class="flex items-start gap-3">
+              <span class="mt-1 w-9 h-9 rounded-lg bg-mint border-2 border-ink flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+              </span>
+              <div><p class="font-bold">Address</p><p class="text-ink/75">SCO 8, 1st Floor, Udyan Path,<br />Sector 16-D, Chandigarh</p></div>
+            </div>
+            <div class="flex items-start gap-3">
+              <span class="mt-1 w-9 h-9 rounded-lg bg-mustard border-2 border-ink flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              </span>
+              <div><p class="font-bold">Opening Hours</p><p class="text-ink/75">Monday – Sunday<br />10:00 AM – 10:30 PM</p></div>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-4 pt-2">
+            <a href="https://www.google.com/maps/search/?api=1&query=Books+N+Brew+SCO+8+Udyan+Path+Sector+16-D+Chandigarh" target="_blank" rel="noopener noreferrer" class="btn bg-ink text-paper px-6 py-3 text-sm font-bold">Get Directions</a>
+            <a data-wa="Hi Books N Brew! I'd like to check table availability today." class="btn bg-white px-6 py-3 text-sm font-bold">Message on WhatsApp</a>
+          </div>
+        </div>
+        <div class="reveal lg:col-span-7" style="transition-delay:.15s">
+          <div class="brut overflow-hidden bg-linen h-80 sm:h-96">
+            <iframe title="Books N Brew Sector 16-D Map" src="https://maps.google.com/maps?q=SCO%208%20Udyan%20Path%20Sector%2016-D%20Chandigarh&t=&z=16&ie=UTF8&iwloc=&output=embed" class="w-full h-full border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bg-ink text-paper/80 py-10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+      <div>
+        <p class="font-display text-xl font-extrabold text-mustard">Books N Brew</p>
+        <p class="font-mono text-[11px] text-paper/60 mt-1">SCO 8, 1st Floor, Udyan Path, Sector 16-D, Chandigarh · 10:00 AM – 10:30 PM</p>
+      </div>
+      <p class="font-mono text-[11px] text-paper/50">Interactive demo preview · sample menu & booking links ready to customize.</p>
+    </div>
+  </footer>
+
+  <!-- Lightbox -->
+  <div id="lightbox" class="fixed inset-0 z-[80] bg-ink/90 flex items-center justify-center p-4 cursor-zoom-out">
+    <img id="lbImg" class="max-h-[85vh] max-w-full rounded-2xl border-2 border-paper" alt="" />
+    <button class="absolute top-5 right-5 text-paper text-4xl leading-none" aria-label="Close">×</button>
+  </div>
+
+  <!-- Floating WhatsApp button -->
+  <a data-wa="Hi Books N Brew! I'd like to book a table." aria-label="Book a table on WhatsApp"
+     class="btn fixed bottom-5 right-5 z-50 flex items-center gap-2 px-4 py-3 bg-[#25D366] text-ink font-bold">
+    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12.03 2C6.5 2 2 6.5 2 12.03c0 1.77.46 3.5 1.34 5.02L2 22l5.12-1.34a9.97 9.97 0 004.91 1.28h.01c5.53 0 10.03-4.5 10.03-10.03C22.07 6.5 17.56 2 12.03 2zm5.86 14.16c-.25.7-1.45 1.34-2 1.41-.51.07-1.15.1-1.85-.12-.43-.14-.98-.32-1.69-.62-2.98-1.29-4.92-4.3-5.07-4.5-.15-.2-1.21-1.61-1.21-3.07 0-1.46.77-2.18 1.04-2.48.27-.3.6-.37.8-.37.2 0 .4 0 .58.01.19.01.44-.07.69.53.25.6.85 2.07.92 2.22.07.15.12.33.02.53-.1.2-.15.32-.3.5-.15.17-.31.38-.45.51-.15.15-.3.31-.13.6.17.3.77 1.27 1.65 2.06 1.13 1.01 2.09 1.32 2.38 1.47.3.15.47.12.64-.07.17-.2.74-.86.94-1.16.2-.3.4-.25.67-.15.27.1 1.74.82 2.04.97.3.15.5.22.57.35.07.12.07.72-.18 1.42z"/></svg>
+    <span class="text-sm hidden sm:inline">Book Table</span>
+  </a>
+
+  <script>
+  /* =====================================================================
+     EDIT HERE FIRST — everything client-specific is in this section
+     ===================================================================== */
+
+  // 1. Basic settings. Phone: country code + number, no "+" or spaces.
+  const CONFIG = {
+    phone: "917986559255",
+    openHour: 10,             // 10:00 AM (24-hour clock, decimals = minutes)
+    closeHour: 22.5,          // 10:30 PM
+    openLabel: "10:00 AM",
+    closeLabel: "10:30 PM",
+    maxGuests: 10
+  };
+
+  // 2. Scrolling strip under the hero
+  const marqueeWords = ["Wi-Fi & Work Tables", "Thick Shakes", "Artisan Coffee", "Books & Magazines", "All-Day Bites", "Sector 16-D"];
+
+  // 3. The four highlight cards (bg = card color: mustard / mint / coral / white)
+  const highlights = [
+    { t: "Work-Friendly Seating", d: "Spacious tables with Wi-Fi and plug points for laptops.", bg: "bg-mustard" },
+    { t: "Books & Hangouts", d: "Browse curated reads solo or catch up with friends.", bg: "bg-mint" },
+    { t: "Signature Brews", d: "Iced coffees, thick shakes, hot chocolate, and espresso.", bg: "bg-coral" },
+    { t: "Open Till 10:30 PM", d: "Easy Udyan Path access in the heart of Sector 16-D.", bg: "bg-white" }
+  ];
+
+  // 4. MENU — add/remove/edit items. "ing" = ingredients shown on hover/tap.
+  //    Each "category" must match a key in menuCategories.
+  const menuCategories = { all: "All", drinks: "Coffee & Shakes", bites: "Quick Bites", mains: "Pasta & Burgers", desserts: "Desserts" };
+  const menuItems = [
+    { name: "Classic Cold Coffee", category: "drinks", price: "₹180", tag: "Bestseller", desc: "Chilled blended espresso with creamy milk and cocoa dust.", ing: ["Espresso", "Chilled milk", "Vanilla", "Cocoa"] },
+    { name: "Nutella Thick Shake", category: "drinks", price: "₹240", tag: "Thick Shake", desc: "Rich hazelnut chocolate shake topped with whipped cream.", ing: ["Nutella", "Whole milk", "Chocolate ice cream"] },
+    { name: "Peri Peri Fries", category: "bites", price: "₹170", tag: "Shareable", desc: "Crispy golden fries tossed in house peri-peri spice blend.", ing: ["Potatoes", "Peri-peri seasoning", "Cheese dip"] },
+    { name: "Cheesy Garlic Bread", category: "bites", price: "₹190", tag: "Veg", desc: "Toasted baguette slices loaded with garlic butter and mozzarella.", ing: ["Baguette", "Garlic butter", "Mozzarella", "Oregano"] },
+    { name: "Arrabbiata Penne Pasta", category: "mains", price: "₹290", tag: "Classic", desc: "Tangy spiced tomato sauce with olives, basil, and garlic bread.", ing: ["Penne", "San Marzano tomato", "Chili flakes", "Olives"] },
+    { name: "Crispy Veg Club Sandwich", category: "mains", price: "₹250", tag: "Filling", desc: "Triple-decker toasted sandwich with grilled veggies, slaw, and fries.", ing: ["Multigrain bread", "Grilled veggies", "Cheese", "Fries"] },
+    { name: "Sizzling Brownie", category: "desserts", price: "₹260", tag: "House Fav", desc: "Warm walnut brownie served with vanilla ice cream and hot fudge.", ing: ["Dark chocolate", "Walnuts", "Vanilla scoop", "Fudge"] },
+    { name: "Chocolate Waffle", category: "desserts", price: "₹220", tag: "Sweet", desc: "Crisp Belgian-style waffle drizzled with dark and white chocolate.", ing: ["Waffle batter", "Dark chocolate", "White chocolate"] }
+  ];
+
+  // 5. SAMPLE ARTWORK — original illustrations drawn in code (no internet needed).
+  //    To use real photos later, set src to a file path or link, e.g. src: "photos/shake.jpg"
+  const art = (() => {
+    const I = "#1A1D3A", P = "#F5F0E6", C = "#E8553D", M = "#F4B63F", G = "#CDE8DA", B = "#7B4B33";
+    const s = `stroke="${I}" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"`;
+    const wrap = (bg, body) => "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 1000 1000"><rect width="1000" height="1000" fill="${bg}"/>${body}</svg>`);
+    const spark = (x, y, r, f) => `<path d="M${x} ${y - r}Q${x} ${y} ${x + r} ${y}Q${x} ${y} ${x} ${y + r}Q${x} ${y} ${x - r} ${y}Q${x} ${y} ${x} ${y - r}Z" fill="${f}" stroke="${I}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>`;
+    const steam = (xs, y) => xs.map(x => `<path d="M${x} ${y}q-24-36 0-66q24-30 0-60" fill="none" ${s}/>`).join("");
+    const straw = (x1, y1, x2, y2, f) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${I}" stroke-width="38" stroke-linecap="round"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${f}" stroke-width="22" stroke-linecap="round"/>`;
+    const ice = (x, y, r) => `<rect x="${x}" y="${y}" width="86" height="86" rx="16" transform="rotate(${r} ${x + 43} ${y + 43})" fill="#fff" fill-opacity=".8" stroke="${I}" stroke-width="5"/>`;
+
+    return {
+      hero: () => wrap(M, `<circle cx="500" cy="430" r="330" fill="${C}" ${s}/>${spark(130, 190, 44, P)}${spark(900, 150, 30, P)}${spark(120, 480, 26, I)}
+        <rect x="-10" y="690" width="1020" height="330" fill="${G}" ${s}/>
+        <path d="M250 650H750L790 690H210Z" fill="${P}" ${s}/><rect x="300" y="350" width="400" height="300" rx="18" fill="${I}" ${s}/><rect x="324" y="374" width="352" height="252" rx="8" fill="${P}"/>
+        <rect x="346" y="396" width="130" height="16" rx="8" fill="${M}"/><rect x="346" y="424" width="80" height="12" rx="6" fill="${G}"/>
+        <path d="M425 500Q500 440 575 500M452 530Q500 492 548 530" fill="none" stroke="${I}" stroke-width="14" stroke-linecap="round"/><circle cx="500" cy="562" r="13" fill="${C}"/>
+        <rect x="70" y="640" width="210" height="50" fill="${C}" ${s}/><rect x="88" y="592" width="180" height="48" fill="${P}" ${s}/><rect x="100" y="546" width="170" height="46" fill="${I}" ${s}/><rect x="120" y="562" width="90" height="10" rx="5" fill="${M}"/>
+        <path d="M800 590H915V650Q915 690 875 690H840Q800 690 800 650Z" fill="${M}" ${s}/><path d="M915 610H935Q965 612 965 640Q965 668 935 668H915" fill="none" ${s}/>${steam([835, 880], 570)}
+        <g transform="rotate(12 850 300)"><circle cx="850" cy="300" r="88" fill="${P}" ${s}/><text x="850" y="296" text-anchor="middle" font-family="Courier New,monospace" font-weight="700" font-size="32" fill="${I}">FAST</text><text x="850" y="336" text-anchor="middle" font-family="Courier New,monospace" font-weight="700" font-size="32" fill="${C}">WI-FI</text></g>`),
+
+      coffee: () => wrap(G, `${spark(180, 200, 40, M)}${spark(840, 300, 28, P)}
+        <path d="M330 260H670L630 820Q628 850 600 850H400Q372 850 370 820Z" fill="#fff" fill-opacity=".65"/>
+        <path d="M345 420H655L630 815Q628 835 600 835H400Q372 835 370 815Z" fill="${B}"/><path d="M338 300H662L655 420H345Z" fill="#F3E3CC"/>
+        ${ice(400, 320, -12)}${ice(520, 360, 14)}${ice(440, 450, 6)}${ice(540, 540, -10)}
+        <path d="M330 260H670L630 820Q628 850 600 850H400Q372 850 370 820Z" fill="none" ${s}/>${straw(570, 130, 510, 640, M)}
+        <circle cx="430" cy="290" r="5" fill="${B}"/><circle cx="500" cy="282" r="5" fill="${B}"/><circle cx="590" cy="292" r="5" fill="${B}"/><rect x="-10" y="860" width="1020" height="160" fill="${P}" ${s}/>`),
+
+      shake: () => wrap(M, `${spark(820, 180, 40, P)}${spark(150, 330, 30, C)}
+        <path d="M310 420H690L655 820Q653 850 625 850H375Q347 850 345 820Z" fill="#fff" fill-opacity=".65"/><path d="M320 470H680L652 815Q650 836 625 836H375Q350 836 348 815Z" fill="#5B3425"/>
+        <path d="M335 560Q420 600 500 560T665 560" fill="none" stroke="#7B4B33" stroke-width="16" stroke-linecap="round"/><path d="M342 680Q420 720 500 680T658 680" fill="none" stroke="#7B4B33" stroke-width="16" stroke-linecap="round"/>
+        <path d="M310 420H690L655 820Q653 850 625 850H375Q347 850 345 820Z" fill="none" ${s}/>
+        <circle cx="400" cy="400" r="62" fill="${P}" ${s}/><circle cx="600" cy="400" r="62" fill="${P}" ${s}/><circle cx="500" cy="350" r="78" fill="${P}" ${s}/><circle cx="500" cy="270" r="52" fill="${P}" ${s}/>
+        <path d="M430 330Q500 300 570 330" fill="none" stroke="#5B3425" stroke-width="10" stroke-linecap="round"/><circle cx="520" cy="200" r="30" fill="${C}" ${s}/>${straw(640, 120, 560, 520, C)}<rect x="-10" y="860" width="1020" height="160" fill="${G}" ${s}/>`),
+
+      books: () => wrap(C, `${spark(170, 210, 44, M)}${spark(840, 170, 30, P)}
+        <rect x="200" y="730" width="600" height="110" fill="${I}" ${s}/><rect x="230" y="760" width="200" height="14" rx="7" fill="${M}"/>
+        <rect x="230" y="610" width="540" height="120" fill="${M}" ${s}/><rect x="260" y="640" width="160" height="14" rx="7" fill="${I}"/><path d="M700 730V800L725 780L750 800V730Z" fill="${C}" stroke="${I}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+        <rect x="270" y="500" width="470" height="110" fill="${P}" ${s}/><rect x="300" y="530" width="120" height="14" rx="7" fill="${C}"/>
+        <rect x="300" y="400" width="400" height="100" fill="${G}" ${s}/><rect x="330" y="430" width="100" height="14" rx="7" fill="${I}"/>
+        <path d="M430 400H570V345Q570 330 555 330H445Q430 330 430 345Z" fill="${P}" ${s}/><path d="M570 350H600Q620 352 620 372Q620 392 600 392H570" fill="none" ${s}/>${steam([480, 525], 310)}
+        <rect x="-10" y="840" width="1020" height="180" fill="${I}" ${s}/>`),
+
+      brownie: () => wrap(P, `<circle cx="500" cy="470" r="330" fill="${M}" ${s}/>${spark(160, 220, 36, C)}${spark(860, 760, 30, I)}
+        <ellipse cx="500" cy="740" rx="350" ry="100" fill="${I}"/><ellipse cx="500" cy="720" rx="280" ry="68" fill="#3A3F6B"/>
+        <path d="M360 580H640V710H360Z" fill="#5B3425" ${s}/><path d="M360 580L410 525H690L640 580Z" fill="${B}" ${s}/><path d="M640 580L690 525V655L640 710Z" fill="#4A2A1E" ${s}/>
+        <path d="M382 582Q392 630 410 582Q422 640 440 582Q452 620 468 582" fill="#2E1710" stroke="${I}" stroke-width="5"/>
+        <circle cx="520" cy="470" r="76" fill="${P}" ${s}/><path d="M475 440Q520 410 565 440" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"/>
+        <rect x="410" y="535" width="40" height="26" rx="6" fill="#C9A27A" stroke="${I}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="590" y="500" width="40" height="26" rx="6" fill="#C9A27A" stroke="${I}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>${steam([320, 700], 470)}`)
+    };
+  })();
+
+  const gallery = [
+    { src: art.coffee(),  alt: "Iced cold coffee",   cap: "Classic Cold Coffee" },
+    { src: art.shake(),   alt: "Chocolate thick shake", cap: "Nutella Thick Shake" },
+    { src: art.books(),   alt: "Stack of books and coffee", cap: "Books & hangouts" },
+    { src: art.brownie(), alt: "Sizzling brownie",   cap: "Sizzling Brownie" }
+  ];
+
+  /* =====================================================================
+     SITE LOGIC — you shouldn't need to edit below this line
+     ===================================================================== */
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const fine = matchMedia("(hover:hover) and (pointer:fine)").matches;
+  const wa = text => `https://wa.me/${CONFIG.phone}?text=${encodeURIComponent(text)}`;
+
+  $$("[data-wa]").forEach(a => { a.href = wa(a.dataset.wa); a.target = "_blank"; a.rel = "noopener noreferrer"; });
+  $("#heroImg").src = art.hero();
+
+  // Loader
+  const hideLoader = () => $("#loader").classList.add("hide");
+  addEventListener("load", () => setTimeout(hideLoader, 700));
+  setTimeout(hideLoader, 2500);
+
+  // Live Open / Closed badge (India time)
+  (function status() {
+    const p = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", hour: "numeric", minute: "numeric", hourCycle: "h23" }).formatToParts(new Date());
+    const h = +p.find(x => x.type === "hour").value + +p.find(x => x.type === "minute").value / 60;
+    const open = h >= CONFIG.openHour && h < CONFIG.closeHour;
+    $("#statusText").textContent = open ? `Open now · until ${CONFIG.closeLabel}` : `Closed now · opens ${CONFIG.openLabel}`;
+    $("#statusDot").classList.toggle("bg-emerald-600", open);
+    $("#statusDot").classList.toggle("bg-red-500", !open);
+  })();
+
+  // Marquee (doubled for a seamless loop)
+  $("#marquee").innerHTML = [0, 1].map(() => marqueeWords.map(w => `<span class="px-6 whitespace-nowrap">${w} <span class="text-coral">✦</span></span>`).join("")).join("");
+
+  // Highlights
+  $("#highlights").innerHTML = highlights.map((h, i) => `
+    <div class="reveal feat ${h.bg} p-5 sm:p-6" style="transition-delay:${i * 0.08}s">
+      <p class="font-mono text-xs font-bold opacity-60">0${i + 1}</p>
+      <h3 class="font-display font-extrabold text-lg sm:text-xl leading-tight mt-3">${h.t}</h3>
+      <p class="text-xs sm:text-sm mt-2 opacity-80">${h.d}</p>
+    </div>`).join("");
+
+  // Menu tabs + cards
+  const tabOn = "bg-ink text-paper", tabOff = "bg-white text-ink hover:bg-mustard";
+  $("#menuTabs").innerHTML = Object.entries(menuCategories).map(([k, v], i) =>
+    `<button data-category="${k}" class="menu-tab shrink-0 px-4 py-2 rounded-full border-2 border-ink text-xs sm:text-sm font-bold transition-colors ${i ? tabOff : tabOn}">${v}</button>`).join("");
+  const setTab = (el, on) => {
+    el.classList.remove(...(on ? tabOff : tabOn).split(" "));
+    el.classList.add(...(on ? tabOn : tabOff).split(" "));
+  };
+  const hint = fine ? "Hover for ingredients" : "Tap for ingredients";
+  function renderMenu(cat = "all") {
+    const list = cat === "all" ? menuItems : menuItems.filter(i => i.category === cat);
+    $("#menuGrid").innerHTML = list.map((item, i) => `
+      <article class="menu-card animate-fade-in p-5 bg-white cursor-pointer" style="animation-delay:${i * 0.06}s">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <p class="font-mono text-[10px] tracking-[0.2em] text-ink/50">BNB · ${String(menuItems.indexOf(item) + 1).padStart(2, "0")}</p>
+            <h3 class="font-display text-lg font-bold leading-tight mt-0.5">${item.name}</h3>
+          </div>
+          <span class="price shrink-0 font-mono font-bold text-sm bg-mustard border-2 border-ink px-2.5 py-1 rounded-md">${item.price}</span>
+        </div>
+        <p class="text-xs sm:text-sm text-ink/70 mt-2 leading-relaxed">${item.desc}</p>
+        <div class="mt-3 pt-3 border-t-2 border-dashed border-ink/20 flex items-center justify-between gap-2">
+          <span class="font-mono text-[10px] uppercase tracking-wider font-bold bg-mint border border-ink px-2 py-0.5 rounded">${item.tag}</span>
+          <span class="font-mono text-[10px] text-coral font-bold">${hint} ↓</span>
+        </div>
+        <div class="ing">
+          <p class="font-mono text-[10px] uppercase tracking-[0.2em] font-bold mb-2">Made with</p>
+          ${item.ing.map((x, n) => `<span class="chip" style="transition-delay:${0.08 + n * 0.06}s">${x}</span>`).join("")}
+        </div>
+      </article>`).join("");
+  }
+  $$(".menu-tab").forEach(tab => tab.addEventListener("click", () => {
+    $$(".menu-tab").forEach(t => setTab(t, t === tab));
+    renderMenu(tab.dataset.category);
+  }));
+  // Touch devices only: tap a card to show/hide ingredients (mouse users get hover)
+  if (!fine) {
+    $("#menuGrid").addEventListener("click", e => {
+      const card = e.target.closest(".menu-card"); if (!card) return;
+      const was = card.classList.contains("open");
+      $$(".menu-card.open").forEach(c => c.classList.remove("open"));
+      if (!was) card.classList.add("open");
+    });
+    document.addEventListener("click", e => { if (!e.target.closest(".menu-card")) $$(".menu-card.open").forEach(c => c.classList.remove("open")); });
+  }
+  renderMenu();
+
+  // "Surprise me": picks a random dish, scrolls to it and shows its ingredients
+  $("#surprise").addEventListener("click", () => {
+    $$(".menu-tab").forEach(t => setTab(t, t.dataset.category === "all"));
+    renderMenu();
+    const cards = $$(".menu-card"), c = cards[Math.floor(Math.random() * cards.length)];
+    c.scrollIntoView({ behavior: "smooth", block: "center" });
+    c.classList.add("open", "pick");
+    setTimeout(() => c.classList.remove("open", "pick"), 3500);
+  });
+
+  // Gallery + lightbox
+  $("#galleryGrid").innerHTML = gallery.map((g, i) => `
+    <div class="reveal g-item relative overflow-hidden aspect-[3/4] bg-white border-2 border-ink rounded-2xl shadow-[4px_4px_0_#1A1D3A] cursor-zoom-in" style="transition-delay:${i * 0.1}s" data-i="${i}">
+      <img src="${g.src}" alt="${g.alt}" class="w-full h-full object-cover" />
+      <p class="cap absolute bottom-3 left-3 right-3 bg-paper border-2 border-ink rounded-lg px-3 py-1.5 font-mono text-[11px] font-bold">${g.cap}</p>
+    </div>`).join("");
+  const lb = $("#lightbox");
+  $("#galleryGrid").addEventListener("click", e => {
+    const it = e.target.closest(".g-item"); if (!it) return;
+    $("#lbImg").src = $("img", it).src; $("#lbImg").alt = gallery[it.dataset.i].alt; lb.classList.add("show");
+  });
+  lb.addEventListener("click", () => lb.classList.remove("show"));
+  addEventListener("keydown", e => { if (e.key === "Escape") lb.classList.remove("show"); });
+
+  // Reservation form -> WhatsApp
+  $("#fGuests").innerHTML = Array.from({ length: CONFIG.maxGuests }, (_, i) => `<option value="${i + 1}">${i + 1} guest${i ? "s" : ""}</option>`).join("");
+  $("#fDate").min = new Date().toISOString().split("T")[0];
+  $("#reserveForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const note = $("#fNote").value.trim();
+    const msg = `Hi Books N Brew! I'd like to reserve a table.\nName: ${$("#fName").value}\nDate: ${$("#fDate").value}\nTime: ${$("#fTime").value}\nGuests: ${$("#fGuests").value}${note ? "\nNote: " + note : ""}`;
+    window.open(wa(msg), "_blank");
+  });
+
+  // Mobile nav
+  $("#mobileMenuBtn").addEventListener("click", () => $("#mobileMenu").classList.toggle("hidden"));
+  $$(".mobile-link").forEach(l => l.addEventListener("click", () => $("#mobileMenu").classList.add("hidden")));
+
+  // Scroll reveal + animated counters
+  function countUp(el) {
+    const end = +el.dataset.count, suffix = el.dataset.suffix || "", t0 = performance.now();
+    (function step(t) {
+      const p = Math.min((t - t0) / 1400, 1);
+      el.textContent = Math.round(end * (1 - Math.pow(1 - p, 3))).toLocaleString("en-IN") + suffix;
+      if (p < 1) requestAnimationFrame(step);
+    })(t0);
+  }
+  const revealObs = new IntersectionObserver(entries => entries.forEach(en => {
+    if (!en.isIntersecting) return;
+    en.target.classList.add("in");
+    $$("[data-count]", en.target).forEach(countUp);
+    revealObs.unobserve(en.target);
+  }), { threshold: 0.15 });
+  $$(".reveal").forEach(el => revealObs.observe(el));
+
+  // Active nav link while scrolling
+  const navObs = new IntersectionObserver(entries => entries.forEach(en => {
+    if (en.isIntersecting) $$(".nav-link").forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + en.target.id));
+  }), { rootMargin: "-40% 0px -55% 0px" });
+  $$("main section[id]").forEach(s => navObs.observe(s));
+
+  // Scroll progress bar
+  addEventListener("scroll", () => {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    $("#bar").style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
+  }, { passive: true });
+
+  // Hero 3D tilt (desktop mouse only)
+  if (fine) {
+    const tilt = $("#tilt");
+    tilt.addEventListener("mousemove", e => {
+      const r = tilt.getBoundingClientRect(), px = (e.clientX - r.left) / r.width - 0.5, py = (e.clientY - r.top) / r.height - 0.5;
+      tilt.style.transform = `perspective(900px) rotateY(${px * 7}deg) rotateX(${-py * 7}deg)`;
+    });
+    tilt.addEventListener("mouseleave", () => tilt.style.transform = "");
+  }
+  </script>
+</body>
+</html>
